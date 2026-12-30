@@ -1,0 +1,17 @@
+.spin-section{text-align:center;padding:45px 16px 76px;overflow:hidden}
+.section-kicker{color:#f5b93d;font-size:11px;letter-spacing:4px;font-weight:800}
+.section-title{font-size:clamp(30px,5vw,46px);font-weight:900;font-style:italic;margin-top:9px;text-shadow:0 0 22px #a52be5}
+.section-subtitle{color:#bdb6c8;margin:10px 0 35px;font-size:14px}
+.wheel-wrap{position:relative;width:min(370px,86vw);aspect-ratio:1;margin:0 auto}
+.wheel-rim{position:absolute;inset:0;padding:9px;border-radius:50%;background:linear-gradient(135deg,#fff0a5,#e69b22,#fff1a7,#7d3d13);box-shadow:0 0 18px #e8a32f,0 0 50px #8c29c6}
+.spin-wheel{width:100%;height:100%;border:3px solid #21142e;border-radius:50%;position:relative;transition:transform 5.2s cubic-bezier(.11,.76,.12,1);overflow:hidden}
+.wheel-pointer{position:absolute;z-index:3;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:35px solid #ffe08a;filter:drop-shadow(0 3px 5px #000)}
+.wheel-reward{position:absolute;top:50%;left:50%;width:86px;height:70px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;text-align:center;z-index:1}
+.wheel-reward img{width:39px;height:39px;object-fit:contain;filter:drop-shadow(0 2px 4px #000)}
+.wheel-reward span{font-size:8px;line-height:1.1;font-weight:800;color:white;text-shadow:0 1px 3px #000;max-width:83px}
+.wheel-hub{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;border:5px solid #fff0a5;background:radial-gradient(circle,#ffdf7b,#b96a14);display:grid;place-items:center;box-shadow:0 0 15px #000}
+.wheel-hub span{font-size:11px;font-weight:1000;color:#291322}
+.spin-cta{margin-top:35px;padding:15px 48px;border:1px solid #ffe29a;border-radius:5px;background:linear-gradient(100deg,#ffdc73,#e58b24);color:#241324;font-weight:1000;letter-spacing:1.5px;cursor:pointer;box-shadow:0 0 22px #d8872c}
+.spin-cta:disabled{opacity:.55;cursor:not-allowed}
+.wheel-note{max-width:480px;margin:17px auto 0;color:#91899c;font-size:11px;line-height:1.6}
+@media(max-width:420px){.wheel-reward img{width:32px;height:32px}.wheel-reward span{font-size:7px}.wheel-hub{width:58px;height:58px}}

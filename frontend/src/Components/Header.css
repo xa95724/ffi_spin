@@ -1,0 +1,5 @@
+.site-header{height:82px;padding:0 clamp(18px,6vw,76px);display:flex;align-items:center;justify-content:space-between;background:#050505;border-bottom:1px solid #29232f}
+.brand img{width:205px;max-height:58px;object-fit:contain}
+.header-menu{width:42px;height:38px;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:5px}
+.header-menu span{height:4px;width:100%;background:#fff;border-radius:2px}
+@media(max-width:520px){.site-header{height:70px}.brand img{width:170px}}

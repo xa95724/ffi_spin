@@ -1,0 +1,115 @@
+.congrats-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #08040de8;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    backdrop-filter: blur(7px)
+}
+
+.congrats-panel {
+    position: relative;
+    width: min(440px, 100%);
+    padding: 34px 24px 27px;
+    text-align: center;
+    overflow: hidden;
+    border: 1px solid #ffcf62;
+    border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 0, #8c275f 0, #351344 42%, #100b1b 100%);
+    box-shadow: 0 0 45px #a12ce0;
+    animation: congrats-in .55s cubic-bezier(.2, .8, .2, 1)
+}
+
+@keyframes congrats-in {
+    0% {
+        opacity: 0;
+        transform: scale(.65) rotate(-3deg)
+    }
+
+    70% {
+        transform: scale(1.04)
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1)
+    }
+}
+
+.congrats-close {
+    position: absolute;
+    right: 13px;
+    top: 8px;
+    background: none;
+    border: 0;
+    color: white;
+    font-size: 29px;
+    cursor: pointer
+}
+
+.congrats-rays {
+    font-size: 31px;
+    color: #ffdf82;
+    text-shadow: 0 0 18px #ff8b25
+}
+
+.congrats-kicker {
+    margin-top: 10px;
+    color: #e9c4ff;
+    font-size: 10px;
+    letter-spacing: 3px
+}
+
+.congrats-panel h2 {
+    margin: 9px 0 18px;
+    color: #ffe28a;
+    font-size: clamp(24px, 6vw, 32px);
+    font-style: italic;
+    text-shadow: 0 0 14px #ff7b27
+}
+
+.congrats-item {
+    margin: 0 auto;
+    padding: 17px 12px;
+    border: 1px solid #f4c45b;
+    background: #ffffff10;
+    border-radius: 10px
+}
+
+.congrats-item img {
+    width: 120px;
+    height: 105px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 13px #f6c45a)
+}
+
+.congrats-item h3 {
+    margin: 8px 0;
+    color: #fff
+}
+
+.congrats-item span {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #ffcf62
+}
+
+.congrats-copy {
+    font-size: 12px;
+    color: #c5b7d0;
+    line-height: 1.6;
+    margin: 17px 0
+}
+
+.congrats-claim {
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #ffe17c, #e98b27);
+    font-weight: 900;
+    color: #241324;
+    cursor: pointer
+}

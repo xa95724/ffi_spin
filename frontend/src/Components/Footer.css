@@ -1,0 +1,124 @@
+
+.site-footer {
+  width: 100%;
+  background: linear-gradient(180deg, #111, #050505);
+  padding: 60px 30px;
+  border-top: 1px solid #292929;
+}
+
+.footer-container {
+  max-width: 980px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+}
+
+/* Garena Branding */
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.garena-logo {
+  width: 100px;
+  height: 85px;
+  object-fit:fill;
+}
+
+.footer-brand span {
+  font-size: 42px;
+  color: #ed263d;
+  letter-spacing: -1.5px;
+}
+
+/* Right Section */
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+  min-width: 0;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+}
+
+.footer-links a {
+  color: #c9c9c9;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+  color: #ed263d;
+}
+
+.footer-disclaimer {
+  color: #858585;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .footer-container {
+    flex-direction: column;
+    text-align: center;
+    gap: 25px;
+  }
+
+  .footer-right {
+    width: 100%;
+    align-items: center;
+  }
+
+  .footer-links {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .footer-disclaimer {
+    text-align: center;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .site-footer {
+    padding: 30px 15px;
+  }
+
+  .garena-logo {
+    width: 65px;
+    height: 55px;
+  }
+
+  .footer-brand span {
+    font-size: 30px;
+  }
+
+  .footer-links {
+    gap: 15px;
+  }
+
+  .footer-links a {
+    font-size: 11px;
+  }
+
+  .footer-disclaimer {
+    font-size: 10px;
+  }
+}
