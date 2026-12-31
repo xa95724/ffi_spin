@@ -1,115 +1,549 @@
+
 .congrats-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 20;
-    background: #08040de8;
+    z-index: 1000;
+
     display: grid;
     place-items: center;
-    padding: 18px;
-    backdrop-filter: blur(7px)
+
+    padding: 12px;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at center,
+            #21102f 0%,
+            #0d0718 55%,
+            #030207 100%
+        );
 }
+
+/* INTRO STAGE */
+
+.intro-stage {
+    position: absolute;
+    inset: 0;
+
+    display: grid;
+    place-items: center;
+
+    z-index: 20;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.intro-title {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 100%;
+
+    padding: 0 8px;
+    text-align: center;
+
+    transform-origin: center;
+}
+
+/* GOLDEN CONGRATULATIONS BANNER */
+
+.intro-banner {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    max-width: 100%;
+
+    margin: 0;
+    padding: 13px 10px;
+
+    font-family:
+        Impact,
+        Haettenschweiler,
+        "Arial Narrow Bold",
+        sans-serif;
+
+    font-size: clamp(20px, 6.5vw, 72px);
+    font-weight: 900;
+    font-style: italic;
+
+    letter-spacing: -1px;
+    line-height: 1.1;
+
+    white-space: nowrap;
+
+    color: #422509;
+
+    background:
+        linear-gradient(
+            180deg,
+            #fff5a0 0%,
+            #ffe45c 18%,
+            #ffc400 48%,
+            #e99b00 78%,
+            #ffe36b 100%
+        );
+
+    border-top: 2px solid #fff3a0;
+    border-bottom: 3px solid #a96300;
+
+    clip-path: polygon(
+        0 8%,
+        100% 0,
+        97% 100%,
+        3% 92%
+    );
+
+    box-shadow:
+        0 0 10px #ffda35,
+        0 0 25px rgba(255, 190, 0, .8),
+        0 0 50px rgba(255, 160, 0, .4);
+
+    text-shadow:
+        1px 2px 0 rgba(255, 239, 151, .7),
+        2px 3px 1px rgba(80, 40, 0, .4);
+}
+
+/* Individual letters */
+
+.congrats-letter {
+    display: inline-block;
+
+    color: #422509;
+
+    opacity: 0;
+    will-change: transform, opacity;
+
+    flex-shrink: 0;
+}
+
+/* LIGHTNING */
+
+.lightning-layer {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    opacity: 0;
+    overflow: visible;
+}
+
+.lightning-bolt {
+    fill: none;
+
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    stroke-dasharray: 500;
+    stroke-dashoffset: 500;
+
+    opacity: 0;
+
+    filter: drop-shadow(0 0 8px currentColor);
+}
+
+.bolt-yellow {
+    stroke: #ffe45c;
+    color: #ffcc27;
+}
+
+.bolt-purple {
+    stroke: #d78aff;
+    color: #a62cff;
+}
+
+/* FINAL REWARD PANEL */
 
 .congrats-panel {
     position: relative;
+    z-index: 5;
+
     width: min(440px, 100%);
-    padding: 34px 24px 27px;
+    max-height: calc(100dvh - 24px);
+
+    padding: 30px 23px 24px;
+
     text-align: center;
-    overflow: hidden;
-    border: 1px solid #ffcf62;
-    border-radius: 14px;
-    background: radial-gradient(ellipse at 50% 0, #8c275f 0, #351344 42%, #100b1b 100%);
-    box-shadow: 0 0 45px #a12ce0;
-    animation: congrats-in .55s cubic-bezier(.2, .8, .2, 1)
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    border: 1px solid #e9b94f;
+    border-radius: 13px;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            #8b286b 0%,
+            #3a174e 43%,
+            #100b1b 100%
+        );
+
+    box-shadow:
+        0 0 30px rgba(161, 44, 224, .5),
+        0 0 60px rgba(255, 166, 49, .12);
+
+    opacity: 0;
+
+    scrollbar-width: thin;
+    scrollbar-color: #a65bc5 transparent;
 }
 
-@keyframes congrats-in {
-    0% {
-        opacity: 0;
-        transform: scale(.65) rotate(-3deg)
-    }
-
-    70% {
-        transform: scale(1.04)
-    }
-
-    100% {
-        opacity: 1;
-        transform: scale(1)
-    }
-}
+/* Close button */
 
 .congrats-close {
     position: absolute;
-    right: 13px;
-    top: 8px;
-    background: none;
-    border: 0;
+    top: 7px;
+    right: 12px;
+
+    z-index: 10;
+
     color: white;
-    font-size: 29px;
-    cursor: pointer
+    font-size: 28px;
+
+    border: 0;
+    background: transparent;
+    cursor: pointer;
 }
 
-.congrats-rays {
-    font-size: 31px;
-    color: #ffdf82;
-    text-shadow: 0 0 18px #ff8b25
-}
+/* Card heading */
 
 .congrats-kicker {
-    margin-top: 10px;
     color: #e9c4ff;
+
     font-size: 10px;
-    letter-spacing: 3px
+    letter-spacing: 3px;
+
+    margin: 0 0 12px;
 }
 
-.congrats-panel h2 {
-    margin: 9px 0 18px;
+.card-heading {
     color: #ffe28a;
-    font-size: clamp(24px, 6vw, 32px);
+
+    font-size: clamp(22px, 5.5vw, 30px);
+    font-weight: 1000;
     font-style: italic;
-    text-shadow: 0 0 14px #ff7b27
+
+    text-shadow:
+        0 0 8px #ffae35,
+        0 0 20px #ff7b27;
 }
+
+.title-line {
+    width: 75%;
+    height: 2px;
+
+    margin: 13px auto;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #ffe28a,
+        #ff7428,
+        #ffe28a,
+        transparent
+    );
+
+    box-shadow: 0 0 12px #ff9b28;
+}
+
+.congrats-subtitle {
+    color: #d7c2e5;
+
+    font-size: 9px;
+    letter-spacing: 1px;
+
+    margin: 13px 0 18px;
+}
+
+/* REWARD FRAME */
 
 .congrats-item {
-    margin: 0 auto;
-    padding: 17px 12px;
+    position: relative;
+
+    padding: 16px 12px;
+
     border: 1px solid #f4c45b;
-    background: #ffffff10;
-    border-radius: 10px
+    border-radius: 10px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.12),
+        rgba(255,255,255,.025)
+    );
+
+    overflow: hidden;
 }
 
-.congrats-item img {
-    width: 120px;
-    height: 105px;
+.reward-glow {
+    position: absolute;
+
+    width: 160px;
+    height: 140px;
+
+    left: 50%;
+    top: 0;
+
+    transform: translateX(-50%);
+
+    background: #ffbd45;
+    filter: blur(55px);
+
+    opacity: .4;
+    pointer-events: none;
+}
+
+/* Reward image */
+
+.reward-image {
+    position: relative;
+
+    display: block;
+
+    width: 115px;
+    height: 100px;
+
+    max-width: 100%;
+
+    margin: 0 auto;
+
     object-fit: contain;
-    filter: drop-shadow(0 0 13px #f6c45a)
+
+    filter:
+        drop-shadow(0 0 8px #ffcf62)
+        drop-shadow(0 0 15px #f6a42d);
 }
 
-.congrats-item h3 {
-    margin: 8px 0;
-    color: #fff
+/* Reward details */
+
+.reward-details {
+    position: relative;
 }
 
-.congrats-item span {
+.reward-details h3 {
+    margin: 9px 0;
+
+    color: white;
+    font-size: 16px;
+
+    overflow-wrap: anywhere;
+}
+
+.reward-label {
+    color: #ffcf62;
+
     font-size: 9px;
     letter-spacing: 2px;
-    color: #ffcf62
 }
+
+/* Particles */
+
+.reward-particle {
+    position: absolute;
+
+    left: 50%;
+    top: 48%;
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: #ffe28a;
+
+    box-shadow:
+        0 0 7px #ffdb68,
+        0 0 15px #ff9b28;
+
+    pointer-events: none;
+}
+
+/* Description */
 
 .congrats-copy {
-    font-size: 12px;
     color: #c5b7d0;
-    line-height: 1.6;
-    margin: 17px 0
+
+    font-size: 11px;
+    line-height: 1.5;
+
+    margin: 15px 0;
 }
 
+/* Continue button */
+
 .congrats-claim {
+    position: relative;
+
     width: 100%;
-    padding: 14px;
-    border: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 13px;
+
+    border: 1px solid #fff0a5;
     border-radius: 5px;
-    background: linear-gradient(90deg, #ffe17c, #e98b27);
-    font-weight: 900;
+
+    background: linear-gradient(
+        100deg,
+        #ffe17c,
+        #e98b27,
+        #ffcb57
+    );
+
     color: #241324;
-    cursor: pointer
+
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+
+    box-shadow: 0 0 22px rgba(216, 135, 44, .5);
+}
+
+.congrats-claim span {
+    position: absolute;
+    right: 15px;
+    font-size: 18px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+    .congrats-backdrop {
+        padding: 10px;
+    }
+
+    .intro-title {
+        padding: 0 3px;
+    }
+
+    .intro-banner {
+        font-size: clamp(19px, 6.4vw, 38px);
+        padding: 10px 5px;
+        letter-spacing: -0.8px;
+    }
+
+    .congrats-panel {
+        width: min(390px, 100%);
+        max-height: calc(100dvh - 20px);
+
+        padding: 27px 16px 20px;
+    }
+
+    .congrats-kicker {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    .card-heading {
+        font-size: clamp(20px, 6vw, 27px);
+    }
+
+    .congrats-subtitle {
+        font-size: 8px;
+        line-height: 1.5;
+        margin: 11px 0 14px;
+    }
+
+    .reward-image {
+        width: 100px;
+        height: 90px;
+    }
+
+    .congrats-item {
+        padding: 13px 10px;
+    }
+
+    .reward-details h3 {
+        font-size: 14px;
+    }
+
+    .reward-label {
+        font-size: 8px;
+        letter-spacing: 1.5px;
+    }
+
+    .congrats-copy {
+        font-size: 10px;
+    }
+
+    .congrats-claim {
+        padding: 12px;
+        font-size: 12px;
+    }
+}
+
+/* VERY SMALL PHONES */
+
+@media (max-width: 360px) {
+    .intro-banner {
+        font-size: 18px;
+        letter-spacing: -0.9px;
+        padding: 9px 3px;
+    }
+
+    .congrats-panel {
+        padding: 25px 13px 17px;
+    }
+
+    .card-heading {
+        font-size: 20px;
+    }
+
+    .reward-image {
+        width: 90px;
+        height: 80px;
+    }
+}
+
+/* LANDSCAPE PHONES */
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .congrats-backdrop {
+        padding: 8px;
+    }
+
+    .intro-banner {
+        font-size: clamp(20px, 5vw, 45px);
+    }
+
+    .congrats-panel {
+        max-height: calc(100dvh - 16px);
+        padding: 20px 16px 14px;
+    }
+
+    .congrats-item {
+        padding: 8px;
+    }
+
+    .reward-image {
+        width: 75px;
+        height: 65px;
+    }
+
+    .congrats-subtitle {
+        margin: 8px 0;
+    }
+
+    .congrats-copy {
+        margin: 9px 0;
+    }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    .intro-title,
+    .lightning-layer {
+        transition: none !important;
+    }
 }
