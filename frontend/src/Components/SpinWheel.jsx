@@ -50,6 +50,7 @@ export default function SpinWheel({
 
         <div className="wheel-rim">
 
+          {/* Rotating Wheel */}
           <div
             className="spin-wheel"
             style={{
@@ -58,6 +59,7 @@ export default function SpinWheel({
             }}
           >
 
+            {/* Rewards Rotate With Wheel */}
             {rewards.map((item, index) => {
 
               const angle = index * slice + slice / 2;
@@ -71,27 +73,37 @@ export default function SpinWheel({
                       translate(-50%, -50%)
                       rotate(${angle}deg)
                       translateY(calc(-1 * var(--wheel-radius)))
-                      rotate(${-angle}deg)
                     `
                   }}
                 >
 
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    draggable="false"
-                  />
+                  {/* Counter Rotation Keeps Content Upright */}
+                  <div
+                    className="wheel-reward-inner"
+                    style={{
+                      transform: `rotate(${-angle}deg)`
+                    }}
+                  >
 
-                  <span>{item.name}</span>
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      draggable="false"
+                    />
+
+                    <span>{item.name}</span>
+
+                  </div>
 
                 </div>
               );
             })}
 
-            <div className="wheel-hub">
-              <span>SPIN</span>
-            </div>
+          </div>
 
+          {/* Stationary Center Hub */}
+          <div className="wheel-hub">
+            <span>SPIN</span>
           </div>
 
         </div>

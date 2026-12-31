@@ -24,7 +24,7 @@ export default function Home() {
     {page==="home"&&<main className="home-main">
       <section className="home-hero"><p>FREE FIRE INDIA SPIN</p><h1>SPIN <span>&</span> WIN</h1><p>Explore the featured rewards wheel.</p></section>
       <SpinWheel rotation={rotation} spinning={spinning} onSpin={spin} hasWinner={!!winner}/>
-      <section className="featured-rewards" id="rewards"><h2>FEATURED REWARDS</h2><p>Only these five rare rewards can be selected in this demo.</p>
+      <section className="featured-rewards" id="rewards"><h2>FEATURED REWARDS</h2><p>Only these five rare rewards can be selected.</p>
         <div className="reward-grid">{rareRewards.map(item=><article className="reward-tile" key={item.id}><img src={item.image} alt={item.name}/><h3>{item.name}</h3><span>FEATURED</span></article>)}</div>
       </section>
       {showCongrats&&<Congratulations reward={winner} onContinue={()=>{setShowCongrats(false);setPage("claim");}} onClose={()=>setShowCongrats(false)}/>}
