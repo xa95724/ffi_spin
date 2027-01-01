@@ -10,7 +10,7 @@ import {
   facebookProvider
 } from "../firebase";
 
-import Header from "../Components/header";
+import Header from "../Components/Header.jsx";
 import Footer from "../Components/Footer";
 import SpinWheel from "../Components/SpinWheel";
 import Congratulations from "../Components/Congratulations";
