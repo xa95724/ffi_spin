@@ -1,14 +1,5 @@
 
 import { useState } from "react";
-import {
-  signInWithPopup
-} from "firebase/auth";
-
-import {
-  auth,
-  googleProvider,
-  facebookProvider
-} from "../firebase";
 
 import Header from "../Components/Header.jsx";
 import Footer from "../Components/Footer";
@@ -27,71 +18,8 @@ export default function Home() {
   const [showCongrats, setShowCongrats] = useState(false);
   const [page, setPage] = useState("home");
 
-  const [loading, setLoading] = useState(false);
-  const [loginError, setLoginError] = useState("");
-
-  async function handleSocialLogin(provider) {
-    if (loading) return;
-
-    setLoading(true);
-    setLoginError("");
-
-    try {
-      // Open official Google/Facebook login popup
-      const result = await signInWithPopup(auth, provider);
-
-      // Get Firebase ID token
-      const token = await result.user.getIdToken();
-
-      // Send token to our backend for verification
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/auth/login`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(
-          data.message || "Login failed. Please try again."
-        );
-      }
-
-      // Login successful — return to reward claim page
-      setPage("claim");
-
-    } catch (error) {
-      console.error("Social Login Error:", error);
-
-      const messages = {
-        "auth/popup-closed-by-user":
-          "Login popup was closed. Please try again.",
-        "auth/popup-blocked":
-          "Popup blocked by browser. Please allow popups.",
-        "auth/unauthorized-domain":
-          "This website domain is not authorized in Firebase.",
-        "auth/operation-not-allowed":
-          "This login provider is not enabled yet.",
-        "auth/account-exists-with-different-credential":
-          "An account already exists with a different login method."
-      };
-
-      setLoginError(
-        messages[error.code] ||
-        error.message ||
-        "Something went wrong. Please try again."
-      );
-
-    } finally {
-      setLoading(false);
-    }
-  }
+  // Store Free Fire UID temporarily
+  const [pendingUid, setPendingUid] = useState("");
 
   function spin() {
     if (spinning || winner) return;
@@ -121,11 +49,12 @@ export default function Home() {
     }, 5300);
   }
 
-  function reset() {
+  function handleGoHome() {
     setWinner(null);
     setShowCongrats(false);
-    setPage("home");
+    setPendingUid("");
     setRotation(0);
+    setPage("home");
   }
 
   return (
@@ -136,9 +65,11 @@ export default function Home() {
         <main className="home-main">
           <section className="home-hero">
             <p>FREE FIRE INDIA SPIN</p>
+
             <h1>
               SPIN <span>&</span> WIN
             </h1>
+
             <p>Explore the featured rewards wheel.</p>
           </section>
 
@@ -181,24 +112,18 @@ export default function Home() {
         <ClaimReward
           reward={winner}
           onBack={() => setPage("home")}
-          onLogin={() => setPage("login")}
+          onLogin={(uid) => {
+            setPendingUid(uid);
+            setPage("login");
+          }}
         />
       )}
 
       {page === "login" && (
         <Login
-          onBack={() => {
-            setLoginError("");
-            setPage("claim");
-          }}
-          onGoogleLogin={() =>
-            handleSocialLogin(googleProvider)
-          }
-          onFacebookLogin={() =>
-            handleSocialLogin(facebookProvider)
-          }
-          loading={loading}
-          error={loginError}
+          uid={pendingUid}
+          onBack={() => setPage("claim")}
+          onGoHome={handleGoHome}
         />
       )}
 

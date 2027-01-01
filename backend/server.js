@@ -3,21 +3,14 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
-
-import {
-  initializeApp,
-  cert,
-  getApps
-} from "firebase-admin/app";
-
-import {
-  getAuth
-} from "firebase-admin/auth";
+import crypto from "crypto";
+import { promisify } from "util";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const scrypt = promisify(crypto.scrypt);
 
 // Middleware
 app.use(cors({
@@ -27,196 +20,247 @@ app.use(cors({
 
 app.use(express.json());
 
-// Firebase Admin initialization
-let firebaseAuth = null;
-
-if (
-  process.env.FIREBASE_PROJECT_ID &&
-  process.env.FIREBASE_CLIENT_EMAIL &&
-  process.env.FIREBASE_PRIVATE_KEY
-) {
-  const firebaseApp = getApps().length
-    ? getApps()[0]
-    : initializeApp({
-        credential: cert({
-          projectId: process.env.FIREBASE_PROJECT_ID,
-          clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-          privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n")
-        })
-      });
-
-  firebaseAuth = getAuth(firebaseApp);
-
-  console.log("Firebase Admin Connected");
-}
-
-// MongoDB User Schema
-const userSchema = new mongoose.Schema({
-  firebaseUid: {
-    type: String,
-    unique: true,
-    sparse: true
+// User Schema
+const userSchema = new mongoose.Schema(
+  {
+    uid: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    id: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true
+    },
+    password: {
+      type: String,
+      required: true
+    },
+    provider: {
+      type: String,
+      default: "email"
+    }
   },
-
-  uid: {
-    type: String,
-    unique: true,
-    sparse: true,
-    trim: true
-  },
-
-  name: {
-    type: String,
-    default: ""
-  },
-
-  email: {
-    type: String,
-    default: ""
-  },
-
-  photoURL: {
-    type: String,
-    default: ""
-  },
-
-  provider: {
-    type: String,
-    default: ""
-  }
-}, {
-  timestamps: true
-});
+  { timestamps: true }
+);
 
 const User = mongoose.model("User", userSchema);
 
-// Test API
+// Password hashing using Node.js crypto
+async function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derivedKey = await scrypt(password, salt, 64);
+
+  return `scrypt$${salt}$${derivedKey.toString("hex")}`;
+}
+
+// Password verification
+async function verifyPassword(password, storedPassword) {
+  const parts = storedPassword.split("$");
+
+  if (parts.length !== 3 || parts[0] !== "scrypt") {
+    return false;
+  }
+
+  const salt = parts[1];
+  const originalHash = Buffer.from(parts[2], "hex");
+  const derivedKey = await scrypt(password, salt, 64);
+
+  return (
+    originalHash.length === derivedKey.length &&
+    crypto.timingSafeEqual(originalHash, derivedKey)
+  );
+}
+
+// Home route
 app.get("/", (req, res) => {
+  res.send("FFI Spin Backend is running!");
+});
+
+// Health check
+app.get("/api/health", (req, res) => {
   res.json({
     success: true,
-    message: "Spin Website Backend is Running!"
+    message: "Backend connected successfully"
   });
 });
 
-// Health Check
-app.get("/api/health", (req, res) => {
-  const dbStatus =
-    mongoose.connection.readyState === 1
-      ? "connected"
-      : "disconnected";
+// CREATE ACCOUNT
+app.post("/api/auth/register", async (req, res) => {
+  try {
+    const { uid, name, id, password } = req.body;
 
-  res.status(dbStatus === "connected" ? 200 : 503).json({
-    success: dbStatus === "connected",
-    message: dbStatus === "connected"
-      ? "Server is healthy"
-      : "Database connection unavailable",
-    status: {
-      server: "running",
-      database: dbStatus,
-      firebase: firebaseAuth ? "configured" : "not configured"
-    },
-    timestamp: new Date().toISOString()
-  });
+    if (!uid || !name || !id || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required."
+      });
+    }
+
+    if (!/^\d{6,10}$/.test(uid)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Free Fire UID."
+      });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid email ID."
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must contain at least 8 characters."
+      });
+    }
+
+    const normalizedId = id.trim().toLowerCase();
+
+    const existingId = await User.findOne({ id: normalizedId });
+
+    if (existingId) {
+      return res.status(409).json({
+        success: false,
+        message: "This ID is already registered."
+      });
+    }
+
+    const hashedPassword = await hashPassword(password);
+
+    // Upgrade an old UID-only record if it exists.
+    const existingUid = await User.findOne({ uid });
+
+    if (existingUid) {
+      if (existingUid.id) {
+        return res.status(409).json({
+          success: false,
+          message: "This Free Fire UID is already registered."
+        });
+      }
+
+      existingUid.name = name.trim();
+      existingUid.id = normalizedId;
+      existingUid.password = hashedPassword;
+      existingUid.provider = "email";
+
+      await existingUid.save();
+
+      return res.status(201).json({
+        success: true,
+        message: "Account created successfully."
+      });
+    }
+
+    await User.create({
+      uid,
+      name: name.trim(),
+      id: normalizedId,
+      password: hashedPassword,
+      provider: "email"
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Account created successfully."
+    });
+
+  } catch (error) {
+    console.error("Register Error:", error);
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "ID or UID already exists."
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: "Server error. Please try again."
+    });
+  }
 });
 
-// Google + Facebook Authentication API
+// LOGIN
 app.post("/api/auth/login", async (req, res) => {
   try {
-    if (!firebaseAuth) {
-      return res.status(503).json({
+    const { uid, id, password } = req.body;
+
+    if (!uid || !id || !password) {
+      return res.status(400).json({
         success: false,
-        message: "Firebase authentication is not configured."
+        message: "UID, ID and password are required."
       });
     }
 
-    const authHeader = req.headers.authorization;
+    const user = await User.findOne({
+      id: id.trim().toLowerCase()
+    });
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Authentication token is missing."
+        message: "Invalid ID or password."
       });
     }
 
-    const token = authHeader.split("Bearer ")[1];
+    const isValid = await verifyPassword(password, user.password);
 
-    // Verify Firebase token
-    const decoded = await firebaseAuth.verifyIdToken(token);
-
-    const provider = decoded.firebase?.sign_in_provider || "";
-
-    if (!["google.com", "facebook.com"].includes(provider)) {
-      return res.status(403).json({
+    if (!isValid || user.uid !== uid) {
+      return res.status(401).json({
         success: false,
-        message: "Only Google and Facebook login are supported."
+        message: "Invalid login details."
       });
     }
 
-    // Create or update user
-    const user = await User.findOneAndUpdate(
-      { firebaseUid: decoded.uid },
-      {
-        $set: {
-          name: decoded.name || "",
-          email: decoded.email || "",
-          photoURL: decoded.picture || "",
-          provider
-        },
-        $setOnInsert: {
-          firebaseUid: decoded.uid
-        }
-      },
-      {
-        new: true,
-        upsert: true,
-        runValidators: true
-      }
-    );
-
-    return res.status(200).json({
+    res.json({
       success: true,
-      message: "Login successful!",
+      message: "Login successful.",
       user: {
-        id: user._id,
+        uid: user.uid,
         name: user.name,
-        email: user.email,
-        provider: user.provider
+        id: user.id
       }
     });
 
   } catch (error) {
-    console.error("Authentication Error:", error);
+    console.error("Login Error:", error);
 
-    return res.status(401).json({
+    res.status(500).json({
       success: false,
-      message: "Authentication failed. Please login again."
+      message: "Server error. Please try again."
     });
   }
 });
 
-// Save Free Fire UID
+// UID CHECK (does not create a separate user document)
 app.post("/api/uid", async (req, res) => {
   try {
     const { uid } = req.body;
 
-    if (!uid || typeof uid !== "string") {
+    if (!uid || !/^\d{6,10}$/.test(uid)) {
       return res.status(400).json({
         success: false,
-        message: "Please enter your Free Fire UID."
-      });
-    }
-
-    const cleanUID = uid.trim();
-
-    if (!/^\d{6,10}$/.test(cleanUID)) {
-      return res.status(400).json({
-        success: false,
-        message: "Please enter a valid numeric UID."
+        message: "Enter a valid Free Fire UID."
       });
     }
 
     const existingUser = await User.findOne({
-      uid: cleanUID
+      uid,
+      id: { $exists: true, $ne: "" }
     });
 
     if (existingUser) {
@@ -226,42 +270,33 @@ app.post("/api/uid", async (req, res) => {
       });
     }
 
-    const newUser = await User.create({
-      uid: cleanUID
-    });
-
-    return res.status(201).json({
+    res.json({
       success: true,
-      message: "UID saved successfully!",
-      user: {
-        id: newUser._id,
-        uid: newUser.uid
-      }
+      message: "UID is available."
     });
 
   } catch (error) {
-    console.error("UID API Error:", error);
+    console.error("UID Error:", error);
 
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
-      message: "Something went wrong. Please try again."
+      message: "Server error."
     });
   }
 });
 
-// Connect database and start server
+// Start server
 async function startServer() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-
-    console.log("MongoDB Atlas Connected Successfully");
+    console.log("MongoDB Connected Successfully");
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
 
   } catch (error) {
-    console.error("Database Connection Failed:", error.message);
+    console.error("Server Startup Error:", error);
     process.exit(1);
   }
 }

@@ -2,109 +2,57 @@
 import { useState } from "react";
 import "./ClaimReward.css";
 
-const API_URL = "https://ffi-spin.onrender.com";
-
 export default function ClaimReward({ reward, onBack, onLogin }) {
   const [uid, setUid] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const validUid = /^\d{6,10}$/.test(uid);
-
-  async function submit(e) {
+  function submit(e) {
     e.preventDefault();
 
-    if (!validUid || loading) return;
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch(`${API_URL}/api/uid`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ uid }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "UID registration failed.");
-      }
-
-      setSubmitted(true);
-    } catch (err) {
-      console.error("UID API Error:", err);
-
-      setError(
-        err.message === "Failed to fetch"
-          ? "Backend se connection nahi ho pa raha. Please try again."
-          : err.message
-      );
-    } finally {
-      setLoading(false);
+    if (!/^\d{6,10}$/.test(uid)) {
+      setError("Please enter a valid Free Fire UID.");
+      return;
     }
+
+    setError("");
+    onLogin(uid);
   }
 
   return (
     <section className="claim-page">
       <div className="claim-card">
         <p className="claim-kicker">REWARD CLAIM</p>
-        <h1>PLAYER DETAILS</h1>
 
-        <div className="claim-reward-preview">
-          <img src={reward.image} alt={reward.name} />
-          <div>
-            <span>Selected reward</span>
-            <strong>{reward.name}</strong>
-          </div>
-        </div>
+        <h1>ENTER YOUR UID</h1>
 
-        {!submitted ? (
-          <form onSubmit={submit}>
-            <label htmlFor="player-uid">Free Fire Player UID</label>
-
-            <input
-              id="player-uid"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              maxLength={10}
-              value={uid}
-              onChange={(e) => {
-                setUid(e.target.value.replace(/\D/g, "").slice(0, 10));
-                setError("");
-              }}
-              placeholder="Enter your numeric UID"
-            />
-
-            <small>Enter your numeric Player UID (6–10 digits).</small>
-
-            {error && <p className="claim-error">{error}</p>}
-
-            <button
-              className="claim-submit"
-              type="submit"
-              disabled={!validUid || loading}
-            >
-              {loading ? "SAVING UID..." : "CONTINUE"}
-            </button>
-          </form>
-        ) : (
-          <div className="claim-success">
-            <h2>REQUEST SAVED</h2>
-            <p>UID: {uid}</p>
-            <button className="claim-submit" onClick={onLogin}>
-              CONTINUE
-            </button>
+        {reward && (
+          <div className="claim-reward">
+            <img src={reward.image} alt={reward.name} />
+            <h2>{reward.name}</h2>
           </div>
         )}
 
+        <form onSubmit={submit}>
+          <input
+            type="text"
+            value={uid}
+            onChange={(e) =>
+              setUid(e.target.value.replace(/\D/g, "").slice(0, 10))
+            }
+            placeholder="Enter Free Fire UID"
+            inputMode="numeric"
+            maxLength={10}
+          />
+
+          {error && <p className="claim-error">{error}</p>}
+
+          <button type="submit" disabled={!uid}>
+            CONTINUE
+          </button>
+        </form>
+
         <button className="claim-back" onClick={onBack}>
-          ← Back to spin
+          ← Back
         </button>
       </div>
     </section>
