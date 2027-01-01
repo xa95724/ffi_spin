@@ -5,7 +5,6 @@ import Header from "../Components/Header.jsx";
 import Footer from "../Components/Footer";
 import SpinWheel from "../Components/SpinWheel";
 import Congratulations from "../Components/Congratulations";
-import ClaimReward from "../Components/ClaimReward";
 import Login from "../Components/Login";
 
 import { rewards, rareRewards } from "../data/rewards";
@@ -17,9 +16,7 @@ export default function Home() {
   const [winner, setWinner] = useState(null);
   const [showCongrats, setShowCongrats] = useState(false);
   const [page, setPage] = useState("home");
-
-  // Store Free Fire UID temporarily
-  const [pendingUid, setPendingUid] = useState("");
+  const [selectedProvider, setSelectedProvider] = useState("");
 
   function spin() {
     if (spinning || winner) return;
@@ -49,10 +46,15 @@ export default function Home() {
     }, 5300);
   }
 
+  function selectProvider(provider) {
+    setSelectedProvider(provider);
+    setPage("login");
+  }
+
   function handleGoHome() {
     setWinner(null);
     setShowCongrats(false);
-    setPendingUid("");
+    setSelectedProvider("");
     setRotation(0);
     setPage("home");
   }
@@ -100,7 +102,7 @@ export default function Home() {
               reward={winner}
               onContinue={() => {
                 setShowCongrats(false);
-                setPage("claim");
+                setPage("provider");
               }}
               onClose={() => setShowCongrats(false)}
             />
@@ -108,21 +110,55 @@ export default function Home() {
         </main>
       )}
 
-      {page === "claim" && winner && (
-        <ClaimReward
-          reward={winner}
-          onBack={() => setPage("home")}
-          onLogin={(uid) => {
-            setPendingUid(uid);
-            setPage("login");
-          }}
-        />
+      {/* PROVIDER SELECTION */}
+      {page === "provider" && (
+        <section className="login-page">
+          <div className="login-card">
+            <p className="login-kicker">ACCOUNT ACCESS</p>
+            <h1>CONTINUE</h1>
+
+            <p className="login-description">
+              Select your preferred account option.
+            </p>
+
+            <button
+              type="button"
+              className="social-button google"
+              onClick={() => selectProvider("google")}
+            >
+              <img src="/google.png" alt="" />
+              Continue with Google
+            </button>
+
+            <button
+              type="button"
+              className="social-button facebook"
+              onClick={() => selectProvider("facebook")}
+            >
+              <img src="/facebook.png" alt="" />
+              Continue with Facebook
+            </button>
+
+            <p className="login-safety">
+              These are FFI Spin account options, not Google or Facebook
+              sign-in. You will create or access an account on this website.
+            </p>
+
+            <button
+              className="login-back"
+              onClick={() => setPage("home")}
+            >
+              ← Back
+            </button>
+          </div>
+        </section>
       )}
 
+      {/* ACCOUNT DETAILS */}
       {page === "login" && (
         <Login
-          uid={pendingUid}
-          onBack={() => setPage("claim")}
+          provider={selectedProvider}
+          onBack={() => setPage("provider")}
           onGoHome={handleGoHome}
         />
       )}

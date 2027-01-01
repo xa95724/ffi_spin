@@ -4,8 +4,9 @@ import "./Login.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export default function Login({ onBack, uid, onGoHome }) {
+export default function Login({ provider, onBack, onGoHome }) {
   const [mode, setMode] = useState("register");
+  const [uid, setUid] = useState("");
   const [name, setName] = useState("");
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
@@ -27,10 +28,16 @@ export default function Login({ onBack, uid, onGoHome }) {
           ? "/api/auth/register"
           : "/api/auth/login";
 
-      const body =
-        mode === "register"
-          ? { uid, name, id, password }
-          : { uid, id, password };
+      const body = {
+        uid,
+        id,
+        password,
+        provider
+      };
+
+      if (mode === "register") {
+        body.name = name;
+      }
 
       const response = await fetch(`${API_URL}${endpoint}`, {
         method: "POST",
@@ -49,12 +56,14 @@ export default function Login({ onBack, uid, onGoHome }) {
       setSuccess(true);
 
     } catch (err) {
-      console.error("Authentication Error:", err);
+      console.error("Account Error:", err);
+
       setError(
         err.message === "Failed to fetch"
           ? "Server connection failed. Please try again."
           : err.message
       );
+
     } finally {
       setLoading(false);
     }
@@ -63,14 +72,24 @@ export default function Login({ onBack, uid, onGoHome }) {
   if (success) {
     return (
       <section className="login-page">
-        <div className="login-card">
+        <div className="login-card success-card">
+          <div className="success-icon">✓</div>
+
           <p className="login-kicker">ACCOUNT ACCESS</p>
+
           <h1>SUCCESS!</h1>
+
           <p className="login-description">
-            Your account has been {mode === "register" ? "created" : "verified"} successfully.
+            {mode === "register"
+              ? "Your account has been created successfully."
+              : "You have logged in successfully."}
           </p>
 
-          <button className="auth-submit" onClick={onGoHome}>
+          <button
+            type="button"
+            className="auth-submit"
+            onClick={onGoHome}
+          >
             GO TO HOME
           </button>
         </div>
@@ -82,13 +101,23 @@ export default function Login({ onBack, uid, onGoHome }) {
     <section className="login-page">
       <div className="login-card">
         <p className="login-kicker">ACCOUNT ACCESS</p>
-        <h1>{mode === "register" ? "CREATE ACCOUNT" : "WELCOME BACK"}</h1>
+
+        <h1>
+          {mode === "register" ? "CREATE ACCOUNT" : "WELCOME BACK"}
+        </h1>
 
         <p className="login-description">
           {mode === "register"
-            ? "Create your account to continue."
-            : "Login to continue with your reward claim."}
+            ? "Enter your details to create your FFI Spin account."
+            : "Enter your account details to continue."}
         </p>
+
+        <div className="selected-provider">
+          Selected option:{" "}
+          <strong>
+            {provider === "google" ? "Google" : "Facebook"}
+          </strong>
+        </div>
 
         <div className="auth-tabs">
           <button
@@ -115,34 +144,50 @@ export default function Login({ onBack, uid, onGoHome }) {
         </div>
 
         <form onSubmit={handleSubmit}>
+          <input
+            type="text"
+            placeholder="Free Fire UID"
+            value={uid}
+            onChange={e =>
+              setUid(e.target.value.replace(/\D/g, "").slice(0, 10))
+            }
+            inputMode="numeric"
+            maxLength={10}
+            required
+          />
+
           {mode === "register" && (
             <input
               type="text"
               placeholder="Enter your name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={e => setName(e.target.value)}
               required
             />
           )}
 
           <input
             type="email"
-            placeholder="Enter your email ID"
+            placeholder="Enter your account ID (email)"
             value={id}
-            onChange={(e) => setId(e.target.value)}
+            onChange={e => setId(e.target.value)}
             required
           />
 
           <input
             type="password"
-            placeholder="Enter password"
+            placeholder="Enter your website password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={e => setPassword(e.target.value)}
             minLength={8}
             required
           />
 
-          {error && <p className="login-error">{error}</p>}
+          {error && (
+            <p className="login-error">
+              {error}
+            </p>
+          )}
 
           <button
             className="auth-submit"
@@ -157,7 +202,12 @@ export default function Login({ onBack, uid, onGoHome }) {
           </button>
         </form>
 
-        <button className="login-back" onClick={onBack} disabled={loading}>
+        <button
+          type="button"
+          className="login-back"
+          onClick={onBack}
+          disabled={loading}
+        >
           ← Back
         </button>
       </div>

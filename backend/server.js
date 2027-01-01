@@ -12,7 +12,6 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const scrypt = promisify(crypto.scrypt);
 
-// Middleware
 app.use(cors({
   origin: process.env.CLIENT_URL || "https://ffi-spin.vercel.app",
   credentials: true
@@ -20,7 +19,7 @@ app.use(cors({
 
 app.use(express.json());
 
-// User Schema
+// USER SCHEMA
 const userSchema = new mongoose.Schema(
   {
     uid: {
@@ -47,7 +46,8 @@ const userSchema = new mongoose.Schema(
     },
     provider: {
       type: String,
-      default: "email"
+      enum: ["google", "facebook"],
+      required: true
     }
   },
   { timestamps: true }
@@ -55,15 +55,15 @@ const userSchema = new mongoose.Schema(
 
 const User = mongoose.model("User", userSchema);
 
-// Password hashing using Node.js crypto
+// PASSWORD HASHING
 async function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
-  const derivedKey = await scrypt(password, salt, 64);
+  const key = await scrypt(password, salt, 64);
 
-  return `scrypt$${salt}$${derivedKey.toString("hex")}`;
+  return `scrypt$${salt}$${key.toString("hex")}`;
 }
 
-// Password verification
+// PASSWORD VERIFICATION
 async function verifyPassword(password, storedPassword) {
   const parts = storedPassword.split("$");
 
@@ -73,20 +73,34 @@ async function verifyPassword(password, storedPassword) {
 
   const salt = parts[1];
   const originalHash = Buffer.from(parts[2], "hex");
-  const derivedKey = await scrypt(password, salt, 64);
+  const newHash = await scrypt(password, salt, 64);
 
   return (
-    originalHash.length === derivedKey.length &&
-    crypto.timingSafeEqual(originalHash, derivedKey)
+    originalHash.length === newHash.length &&
+    crypto.timingSafeEqual(originalHash, newHash)
   );
 }
 
-// Home route
+// VALIDATION
+function validUid(uid) {
+  return typeof uid === "string" && /^\d{6,10}$/.test(uid);
+}
+
+function validProvider(provider) {
+  return provider === "google" || provider === "facebook";
+}
+
+function validId(id) {
+  return typeof id === "string" &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id);
+}
+
+// HOME
 app.get("/", (req, res) => {
   res.send("FFI Spin Backend is running!");
 });
 
-// Health check
+// HEALTH CHECK
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -97,30 +111,37 @@ app.get("/api/health", (req, res) => {
 // CREATE ACCOUNT
 app.post("/api/auth/register", async (req, res) => {
   try {
-    const { uid, name, id, password } = req.body;
+    const { uid, name, id, password, provider } = req.body;
 
-    if (!uid || !name || !id || !password) {
+    if (!uid || !name || !id || !password || !provider) {
       return res.status(400).json({
         success: false,
         message: "All fields are required."
       });
     }
 
-    if (!/^\d{6,10}$/.test(uid)) {
+    if (!validUid(uid)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid Free Fire UID."
+        message: "Enter a valid Free Fire UID."
       });
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)) {
+    if (!validProvider(provider)) {
       return res.status(400).json({
         success: false,
-        message: "Enter a valid email ID."
+        message: "Invalid provider selection."
       });
     }
 
-    if (password.length < 8) {
+    if (!validId(id.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid account ID."
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 8) {
       return res.status(400).json({
         success: false,
         message: "Password must contain at least 8 characters."
@@ -134,42 +155,27 @@ app.post("/api/auth/register", async (req, res) => {
     if (existingId) {
       return res.status(409).json({
         success: false,
-        message: "This ID is already registered."
+        message: "This account ID is already registered."
+      });
+    }
+
+    const existingUid = await User.findOne({ uid });
+
+    if (existingUid) {
+      return res.status(409).json({
+        success: false,
+        message: "This Free Fire UID is already registered."
       });
     }
 
     const hashedPassword = await hashPassword(password);
-
-    // Upgrade an old UID-only record if it exists.
-    const existingUid = await User.findOne({ uid });
-
-    if (existingUid) {
-      if (existingUid.id) {
-        return res.status(409).json({
-          success: false,
-          message: "This Free Fire UID is already registered."
-        });
-      }
-
-      existingUid.name = name.trim();
-      existingUid.id = normalizedId;
-      existingUid.password = hashedPassword;
-      existingUid.provider = "email";
-
-      await existingUid.save();
-
-      return res.status(201).json({
-        success: true,
-        message: "Account created successfully."
-      });
-    }
 
     await User.create({
       uid,
       name: name.trim(),
       id: normalizedId,
       password: hashedPassword,
-      provider: "email"
+      provider
     });
 
     return res.status(201).json({
@@ -183,7 +189,7 @@ app.post("/api/auth/register", async (req, res) => {
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: "ID or UID already exists."
+        message: "Account ID or UID already exists."
       });
     }
 
@@ -197,12 +203,19 @@ app.post("/api/auth/register", async (req, res) => {
 // LOGIN
 app.post("/api/auth/login", async (req, res) => {
   try {
-    const { uid, id, password } = req.body;
+    const { uid, id, password, provider } = req.body;
 
-    if (!uid || !id || !password) {
+    if (!uid || !id || !password || !provider) {
       return res.status(400).json({
         success: false,
-        message: "UID, ID and password are required."
+        message: "All fields are required."
+      });
+    }
+
+    if (!validUid(uid) || !validProvider(provider)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid login details."
       });
     }
 
@@ -213,26 +226,34 @@ app.post("/api/auth/login", async (req, res) => {
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Invalid ID or password."
+        message: "Invalid login details."
       });
     }
 
-    const isValid = await verifyPassword(password, user.password);
+    const passwordCorrect = await verifyPassword(
+      password,
+      user.password
+    );
 
-    if (!isValid || user.uid !== uid) {
+    if (
+      !passwordCorrect ||
+      user.uid !== uid ||
+      user.provider !== provider
+    ) {
       return res.status(401).json({
         success: false,
         message: "Invalid login details."
       });
     }
 
-    res.json({
+    return res.json({
       success: true,
       message: "Login successful.",
       user: {
         uid: user.uid,
         name: user.name,
-        id: user.id
+        id: user.id,
+        provider: user.provider
       }
     });
 
@@ -246,49 +267,11 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-// UID CHECK (does not create a separate user document)
-app.post("/api/uid", async (req, res) => {
-  try {
-    const { uid } = req.body;
-
-    if (!uid || !/^\d{6,10}$/.test(uid)) {
-      return res.status(400).json({
-        success: false,
-        message: "Enter a valid Free Fire UID."
-      });
-    }
-
-    const existingUser = await User.findOne({
-      uid,
-      id: { $exists: true, $ne: "" }
-    });
-
-    if (existingUser) {
-      return res.status(409).json({
-        success: false,
-        message: "This UID is already registered."
-      });
-    }
-
-    res.json({
-      success: true,
-      message: "UID is available."
-    });
-
-  } catch (error) {
-    console.error("UID Error:", error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server error."
-    });
-  }
-});
-
-// Start server
+// START SERVER
 async function startServer() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
+
     console.log("MongoDB Connected Successfully");
 
     app.listen(PORT, () => {

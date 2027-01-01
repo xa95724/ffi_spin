@@ -33,8 +33,74 @@
 .login-description {
   color: #bcb3c5;
   font-size: 13px;
+  line-height: 1.6;
   margin-bottom: 24px;
 }
+
+/* PROVIDER BUTTONS */
+
+.social-button {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  margin-bottom: 13px;
+  border: none;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.social-button img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.social-button:hover {
+  transform: translateY(-2px);
+}
+
+.google {
+  background: #fff;
+  color: #222;
+}
+
+.facebook {
+  background: #1877f2;
+  color: #fff;
+}
+
+.login-safety {
+  color: #a99caf;
+  font-size: 10px;
+  line-height: 1.6;
+  margin-top: 18px;
+}
+
+/* SELECTED PROVIDER */
+
+.selected-provider {
+  padding: 10px;
+  margin-bottom: 18px;
+  border: 1px solid #574064;
+  background: #241a2d;
+  border-radius: 6px;
+  color: #bcb3c5;
+  font-size: 12px;
+}
+
+.selected-provider strong {
+  color: #e8b94c;
+  text-transform: capitalize;
+}
+
+/* AUTH TABS */
 
 .auth-tabs {
   display: flex;
@@ -59,6 +125,8 @@
   color: #171020;
   border-color: #e8b94c;
 }
+
+/* FORM */
 
 .login-card form {
   display: flex;
@@ -86,6 +154,8 @@
   color: #988ba2;
 }
 
+/* SUBMIT BUTTON */
+
 .auth-submit {
   width: 100%;
   min-height: 48px;
@@ -96,18 +166,29 @@
   color: #171020;
   font-weight: 900;
   cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.auth-submit:hover {
+  transform: translateY(-2px);
 }
 
 .auth-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
 }
+
+/* ERROR */
 
 .login-error {
   color: #ff6b6b;
   font-size: 12px;
   text-align: left;
+  line-height: 1.5;
 }
+
+/* BACK BUTTON */
 
 .login-back {
   margin-top: 22px;
@@ -117,6 +198,34 @@
   cursor: pointer;
   font-size: 12px;
 }
+
+.login-back:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* SUCCESS CARD */
+
+.success-card {
+  padding-top: 38px;
+  padding-bottom: 38px;
+}
+
+.success-icon {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8b94c;
+  color: #171020;
+  font-size: 35px;
+  font-weight: 900;
+  box-shadow: 0 0 25px rgba(232, 185, 76, 0.25);
+}
+
+/* MOBILE */
 
 @media (max-width: 480px) {
   .login-card {
