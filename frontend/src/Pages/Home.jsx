@@ -16,6 +16,7 @@ export default function Home() {
   const [winner, setWinner] = useState(null);
   const [showCongrats, setShowCongrats] = useState(false);
   const [page, setPage] = useState("home");
+
   const [selectedProvider, setSelectedProvider] = useState("");
 
   function spin() {
@@ -65,6 +66,7 @@ export default function Home() {
 
       {page === "home" && (
         <main className="home-main">
+
           <section className="home-hero">
             <p>FREE FIRE INDIA SPIN</p>
 
@@ -107,6 +109,7 @@ export default function Home() {
               onClose={() => setShowCongrats(false)}
             />
           )}
+
         </main>
       )}
 
@@ -114,11 +117,12 @@ export default function Home() {
       {page === "provider" && (
         <section className="login-page">
           <div className="login-card">
+
             <p className="login-kicker">ACCOUNT ACCESS</p>
             <h1>CONTINUE</h1>
 
             <p className="login-description">
-              Select your preferred account option.
+              Choose your preferred account provider.
             </p>
 
             <button
@@ -140,8 +144,9 @@ export default function Home() {
             </button>
 
             <p className="login-safety">
-              These are FFI Spin account options, not Google or Facebook
-              sign-in. You will create or access an account on this website.
+              These options only select a provider preference.
+              They do not sign you into Google or Facebook.
+              Enter only your FFI Spin account details on the next screen.
             </p>
 
             <button
@@ -150,11 +155,12 @@ export default function Home() {
             >
               ← Back
             </button>
+
           </div>
         </section>
       )}
 
-      {/* ACCOUNT DETAILS */}
+      {/* LOGIN / CLAIM FORM */}
       {page === "login" && (
         <Login
           provider={selectedProvider}

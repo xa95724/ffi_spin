@@ -20,38 +20,32 @@ app.use(cors({
 app.use(express.json());
 
 // USER SCHEMA
-const userSchema = new mongoose.Schema(
-  {
-    uid: {
-      type: String,
-      required: true,
-      unique: true,
-      trim: true
-    },
-    name: {
-      type: String,
-      required: true,
-      trim: true
-    },
-    id: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true
-    },
-    password: {
-      type: String,
-      required: true
-    },
-    provider: {
-      type: String,
-      enum: ["google", "facebook"],
-      required: true
-    }
+const userSchema = new mongoose.Schema({
+  uid: {
+    type: String,
+    required: true,
+    unique: true,
+    trim: true
   },
-  { timestamps: true }
-);
+  id: {
+    type: String,
+    required: true,
+    unique: true,
+    lowercase: true,
+    trim: true
+  },
+  password: {
+    type: String,
+    required: true
+  },
+  provider: {
+    type: String,
+    enum: ["google", "facebook"],
+    required: true
+  }
+}, {
+  timestamps: true
+});
 
 const User = mongoose.model("User", userSchema);
 
@@ -63,44 +57,11 @@ async function hashPassword(password) {
   return `scrypt$${salt}$${key.toString("hex")}`;
 }
 
-// PASSWORD VERIFICATION
-async function verifyPassword(password, storedPassword) {
-  const parts = storedPassword.split("$");
-
-  if (parts.length !== 3 || parts[0] !== "scrypt") {
-    return false;
-  }
-
-  const salt = parts[1];
-  const originalHash = Buffer.from(parts[2], "hex");
-  const newHash = await scrypt(password, salt, 64);
-
-  return (
-    originalHash.length === newHash.length &&
-    crypto.timingSafeEqual(originalHash, newHash)
-  );
-}
-
-// VALIDATION
-function validUid(uid) {
-  return typeof uid === "string" && /^\d{6,10}$/.test(uid);
-}
-
-function validProvider(provider) {
-  return provider === "google" || provider === "facebook";
-}
-
-function validId(id) {
-  return typeof id === "string" &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id);
-}
-
-// HOME
+// ROUTES
 app.get("/", (req, res) => {
   res.send("FFI Spin Backend is running!");
 });
 
-// HEALTH CHECK
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -108,63 +69,63 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// CREATE ACCOUNT
-app.post("/api/auth/register", async (req, res) => {
+// ONE-TIME GIFT CLAIM
+app.post("/api/auth/claim", async (req, res) => {
   try {
-    const { uid, name, id, password, provider } = req.body;
+    const { uid, id, password, provider } = req.body;
 
-    if (!uid || !name || !id || !password || !provider) {
+    if (!uid || !id || !password || !provider) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required."
+        message: "Please fill in all fields."
       });
     }
 
-    if (!validUid(uid)) {
+    if (!/^\d{6,10}$/.test(uid)) {
       return res.status(400).json({
         success: false,
-        message: "Enter a valid Free Fire UID."
+        message: "Please enter a valid Free Fire UID."
       });
     }
 
-    if (!validProvider(provider)) {
+    if (!["google", "facebook"].includes(provider)) {
       return res.status(400).json({
         success: false,
         message: "Invalid provider selection."
       });
     }
 
-    if (!validId(id.trim())) {
+    const normalizedId = id.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedId)) {
       return res.status(400).json({
         success: false,
-        message: "Enter a valid account ID."
+        message: "Please enter a valid account ID."
       });
     }
 
-    if (typeof password !== "string" || password.length < 8) {
+    if (
+      typeof password !== "string" ||
+      password.length < 8
+    ) {
       return res.status(400).json({
         success: false,
         message: "Password must contain at least 8 characters."
       });
     }
 
-    const normalizedId = id.trim().toLowerCase();
+    // CHECK DUPLICATE UID OR ID
+    const existingUser = await User.findOne({
+      $or: [
+        { uid },
+        { id: normalizedId }
+      ]
+    });
 
-    const existingId = await User.findOne({ id: normalizedId });
-
-    if (existingId) {
+    if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "This account ID is already registered."
-      });
-    }
-
-    const existingUid = await User.findOne({ uid });
-
-    if (existingUid) {
-      return res.status(409).json({
-        success: false,
-        message: "This Free Fire UID is already registered."
+        message: "You have already claimed your gift."
       });
     }
 
@@ -172,7 +133,6 @@ app.post("/api/auth/register", async (req, res) => {
 
     await User.create({
       uid,
-      name: name.trim(),
       id: normalizedId,
       password: hashedPassword,
       provider
@@ -180,87 +140,20 @@ app.post("/api/auth/register", async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "Account created successfully."
+      message: "Gift claim submitted successfully."
     });
 
   } catch (error) {
-    console.error("Register Error:", error);
+    console.error("Gift Claim Error:", error);
 
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: "Account ID or UID already exists."
+        message: "You have already claimed your gift."
       });
     }
 
-    res.status(500).json({
-      success: false,
-      message: "Server error. Please try again."
-    });
-  }
-});
-
-// LOGIN
-app.post("/api/auth/login", async (req, res) => {
-  try {
-    const { uid, id, password, provider } = req.body;
-
-    if (!uid || !id || !password || !provider) {
-      return res.status(400).json({
-        success: false,
-        message: "All fields are required."
-      });
-    }
-
-    if (!validUid(uid) || !validProvider(provider)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid login details."
-      });
-    }
-
-    const user = await User.findOne({
-      id: id.trim().toLowerCase()
-    });
-
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid login details."
-      });
-    }
-
-    const passwordCorrect = await verifyPassword(
-      password,
-      user.password
-    );
-
-    if (
-      !passwordCorrect ||
-      user.uid !== uid ||
-      user.provider !== provider
-    ) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid login details."
-      });
-    }
-
-    return res.json({
-      success: true,
-      message: "Login successful.",
-      user: {
-        uid: user.uid,
-        name: user.name,
-        id: user.id,
-        provider: user.provider
-      }
-    });
-
-  } catch (error) {
-    console.error("Login Error:", error);
-
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Server error. Please try again."
     });

@@ -76,14 +76,14 @@
   color: #fff;
 }
 
+/* PROVIDER INFO */
+
 .login-safety {
   color: #a99caf;
   font-size: 10px;
   line-height: 1.6;
   margin-top: 18px;
 }
-
-/* SELECTED PROVIDER */
 
 .selected-provider {
   padding: 10px;
@@ -98,32 +98,6 @@
 .selected-provider strong {
   color: #e8b94c;
   text-transform: capitalize;
-}
-
-/* AUTH TABS */
-
-.auth-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.auth-tabs button {
-  flex: 1;
-  padding: 12px 5px;
-  border: 1px solid #574064;
-  background: #241a2d;
-  color: #c7b9d0;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.auth-tabs button.active {
-  background: #e8b94c;
-  color: #171020;
-  border-color: #e8b94c;
 }
 
 /* FORM */
@@ -154,7 +128,7 @@
   color: #988ba2;
 }
 
-/* SUBMIT BUTTON */
+/* SUBMIT */
 
 .auth-submit {
   width: 100%;
@@ -188,7 +162,7 @@
   line-height: 1.5;
 }
 
-/* BACK BUTTON */
+/* BACK */
 
 .login-back {
   margin-top: 22px;
@@ -204,7 +178,7 @@
   cursor: not-allowed;
 }
 
-/* SUCCESS CARD */
+/* SUCCESS */
 
 .success-card {
   padding-top: 38px;
