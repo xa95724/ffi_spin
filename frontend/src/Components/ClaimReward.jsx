@@ -4,7 +4,7 @@ import "./ClaimReward.css";
 
 // Local development: backend URL
 // Render deploy hone ke baad yahan Render URL lagana.
-const API_URL = "http://localhost:5000";
+const API_URL = "https://ffi-spin.onrender.com";
 
 export default function ClaimReward({ reward, onBack, onLogin }) {
   const [uid, setUid] = useState("");
