@@ -208,7 +208,7 @@ app.post("/api/uid", async (req, res) => {
 
     const cleanUID = uid.trim();
 
-    if (!/^\d{6,20}$/.test(cleanUID)) {
+    if (!/^\d{6,10}$/.test(cleanUID)) {
       return res.status(400).json({
         success: false,
         message: "Please enter a valid numeric UID."

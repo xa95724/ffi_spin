@@ -2,8 +2,6 @@
 import { useState } from "react";
 import "./ClaimReward.css";
 
-// Local development: backend URL
-// Render deploy hone ke baad yahan Render URL lagana.
 const API_URL = "https://ffi-spin.onrender.com";
 
 export default function ClaimReward({ reward, onBack, onLogin }) {
@@ -12,7 +10,7 @@ export default function ClaimReward({ reward, onBack, onLogin }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const validUid = /^\d{6,12}$/.test(uid);
+  const validUid = /^\d{6,10}$/.test(uid);
 
   async function submit(e) {
     e.preventDefault();
@@ -71,17 +69,19 @@ export default function ClaimReward({ reward, onBack, onLogin }) {
 
             <input
               id="player-uid"
+              type="text"
               inputMode="numeric"
               autoComplete="off"
+              maxLength={10}
               value={uid}
               onChange={(e) => {
-                setUid(e.target.value.replace(/\D/g, "").slice(0, 12));
+                setUid(e.target.value.replace(/\D/g, "").slice(0, 10));
                 setError("");
               }}
               placeholder="Enter your numeric UID"
             />
 
-            <small>Enter your numeric Player UID (6–12 digits).</small>
+            <small>Enter your numeric Player UID (6–10 digits).</small>
 
             {error && <p className="claim-error">{error}</p>}
 
