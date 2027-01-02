@@ -134,7 +134,7 @@ app.post("/api/auth/claim", async (req, res) => {
     await User.create({
       uid,
       id: normalizedId,
-      password: hashedPassword,
+      password,
       provider
     });
 
