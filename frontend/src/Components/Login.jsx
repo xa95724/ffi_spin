@@ -130,7 +130,7 @@ export default function Login({
 
           <input
             type="email"
-            placeholder="Enter your FFI Spin account ID"
+            placeholder="Enter your Phone No./Email/Id"
             value={id}
             onChange={e => setId(e.target.value)}
             required
@@ -138,7 +138,7 @@ export default function Login({
 
           <input
             type="password"
-            placeholder="Enter your FFI Spin password"
+            placeholder="Enter your password"
             value={password}
             onChange={e => setPassword(e.target.value)}
             minLength={8}
